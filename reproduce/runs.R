@@ -101,7 +101,9 @@ panel_runs <- function(settings) {
   do.call(rbind, blocks)
 }
 if (panel == "reference") {
+  source("reproduce/discoveries.R")
   result <- panel_runs(methods)
+  check_memory(result)
 } else if (panel == "momentum") {
   source("reproduce/discoveries.R")
   sinquad()

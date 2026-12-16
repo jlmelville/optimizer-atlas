@@ -1,3 +1,49 @@
+# The opening pair changes only the number of stored curvature pairs.
+check_memory <- function(reference) {
+  keys <- c("L-BFGS 5 HZ", "L-BFGS 20 HZ")
+  settings <- methods[keys]
+  stopifnot(identical(
+    modifyList(settings[[1]], list(memory = 20)),
+    settings[[2]]
+  ))
+  short <- reference[reference$k == keys[1], ]
+  long <- reference[reference$k == keys[2], ]
+  a <- !is.na(short$t6)
+  b <- !is.na(long$t6)
+  stopifnot(
+    identical(short$id, ids),
+    identical(long$id, ids),
+    sum(a) == 37,
+    sum(b) == 37,
+    identical(ids[a & !b], "jenn_samp"),
+    identical(ids[b & !a], "osborne_2"),
+    long$stop[a & !b] == "line_search_failed",
+    short$stop[b & !a] == "max_iter",
+    all((short$ret_g <= 1e-6) == a),
+    all((long$ret_g <= 1e-6) == b)
+  )
+  # Six accepted updates must precede the first possible eviction.
+  for (id in ids[a != b]) {
+    p <- problems[[id]]
+    fg <- as_mize_fg(p)
+    paths <- lapply(settings, function(setting) {
+      x <- p$x0
+      opt <- do.call(make_mize, c(list(par = x, fg = fg), setting))
+      path <- list()
+      for (i in 1:7) {
+        step <- mize_step(opt, x, fg)
+        opt <- step$opt
+        x <- path[[i]] <- step$par
+      }
+      path
+    })
+    stopifnot(
+      identical(paths[[1]][1:6], paths[[2]][1:6]),
+      !identical(paths[[1]][[7]], paths[[2]][[7]])
+    )
+  }
+}
+
 # Run before and after the quadratic step initializer fix. Leave two controls
 # in the experiment to detect changes unrelated to the rollback.
 restart <- function() {

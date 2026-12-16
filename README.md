@@ -4,12 +4,24 @@ Which optimizers behave alike? Which problems tell them apart? Explore the
 same 106 optimizer configurations and 47 problems from both directions.
 
 Clone this repository and open [index.html](index.html) directly in a browser.
-Everything needed to explore the dashboard is included. There is no server,
-live optimizer or package installation required for viewing. GitHub Pages is
-off. Copy link produces a proposed site path when opened from disk. To share
-a local example, append its fragment to your own copy of `index.html`.
+The Atlas works offline. You only need R and Python to regenerate the data.
 
-## Three places to start
+**Story** opens with two versions of L-BFGS that hit the same number of
+targets. Follow them from the optimizer map to the problem map, switch
+between the two exceptions and inspect the runs. Finish with a point that
+landed on the wrong branch of a known drawing.
+
+**Explore** carries the selected pair into the full dashboard with filters,
+paired comparisons, projection controls and the recorded runs. Choose
+**Compare the runs** in Story to open the table for that pair and problem.
+Browser Back takes you to the same example.
+
+GitHub Pages is off. From disk, **Copy link** produces a proposed site path.
+To try a case locally, append the fragment to your own copy of `index.html`.
+Use `#story/osborne_2` for the longer memory's win or `#optimizers` to open
+the dashboard directly.
+
+## Three discoveries in Explore
 
 - `#restart/freud_roth` shows how rolling back to the same point fooled a
   quadratic step estimate. Compare work on the next search and the whole run.
@@ -86,7 +98,8 @@ an earlier point. A small gradient does not guarantee a good solution.
   with ten exact neighbors including self, seed 42, 500 epochs and minimum
   distance 0.1. A similarity transform aligns the reference points.
 - [Discovery replays](reproduce/discoveries.R) and [precision checks](reproduce/precision.py)
-  separate original classifications, exact rescoring and fresh runs.
+  check where the two memory settings first diverge and distinguish
+  historical results, exact rescoring and fresh runs.
   [Recovery](reproduce/recovery.R) creates the target, common start and
   derivatives for metric MDS and planted t-SNE. [Assembly](reproduce/assemble.R)
   checks the comparisons and draws the aligned layouts at a shared scale.

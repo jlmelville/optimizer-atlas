@@ -227,12 +227,165 @@
     const hash = fragment();
     if (location.hash !== hash) history.replaceState(null, '', hash);
   }
-  function readLink() {
+  // A guided reading of the same profiles used in Explore.
+  const memories = ['l-bfgs-5-hz', 'l-bfgs-20-hz'].map((id) => byId(methods, id));
+  const exceptions = ['jenn_samp', 'osborne_2'].map((id) => byId(problemRefs, id));
+  const caseButtons = [...$('cases').querySelectorAll('button')];
+  function placeDots(refs, list, map, w, h, pad, scale = 1, offset = [0, 0]) {
+    const coords = (item) => orderOf(item, map);
+    const xy = refs.map(coords);
+    const xs = xy.map((p) => p[0]),
+      ys = xy.map((p) => p[1]);
+    const minX = Math.min(...xs),
+      maxX = Math.max(...xs),
+      minY = Math.min(...ys),
+      maxY = Math.max(...ys);
+    const unit = Math.min((w - 2 * pad) / (maxX - minX), (h - 2 * pad) / (maxY - minY)) * scale;
+    return list.map((item) => {
+      const [u, v] = coords(item);
+      return [
+        w / 2 + offset[0] + unit * (u - (minX + maxX) / 2),
+        h / 2 + offset[1] - unit * (v - (minY + maxY) / 2)
+      ];
+    });
+  }
+  // Leaders and labels occupy clear space in the fixed Edition 1 PCA layouts.
+  function storyMap(list, highlights, labels, landmarks) {
+    const xy = placeDots(list, list, 'pca', 600, 400, 30);
+    const dots = list
+      .filter((x) => !highlights.includes(x))
+      .map((x) => {
+        const [cx, cy] = xy[x.i];
+        return `<circle cx="${cx}" cy="${cy}" r="5.8" class="quiet-dot"><title>${esc(x.full)}</title></circle>`;
+      });
+    const detail = highlights.map((x, i) => {
+      const [cx, cy] = xy[x.i];
+      const [label, tx, ty] = labels[i];
+      const end = ty < cy ? ty + 9 : ty - 22;
+      const col = i === 0 ? teal : orange;
+      return `<g data-id="${x.id}" fill="${col}">
+        <path d="M${cx} ${cy} L${tx} ${end}" stroke="${col}" stroke-width="1.6"/>
+        <circle class="halo" cx="${cx}" cy="${cy}" r="15"/>
+        <g transform="translate(${cx} ${cy})" stroke="white" stroke-width="1.3">${symbol(i ? 2 : 0, 6)}</g>
+        <text x="${tx}" y="${ty}" text-anchor="middle">${label}</text>
+      </g>`;
+    });
+    const names = landmarks.map(([id, name, dx, dy]) => {
+      const [x, y] = xy[byId(list, id).i];
+      const end = dy < 0 ? dy + 8 : dy - 18;
+      return `<path d="M${x} ${y} v${end}" stroke="#728994" />
+        <text class="landmark" x="${x + dx}" y="${y + dy}">${esc(name)}</text>`;
+    });
+    return dots.join('') + names.join('') + detail.join('');
+  }
+  function storyFigures() {
+    const [short, long] = memories;
+    $('tieCount').textContent = short.hits + ' of ' + problemRefs.length;
+    const total = short.checks.flat().length;
+    $('matched').textContent = Math.round((1 - gap(short, long)) * total) + ' of ' + total;
+    $('strips').innerHTML = memories
+      .map(
+        (m, i) =>
+          `<div class="${i === 0 ? 'short' : 'long'}"><b>${i === 0 ? '5' : '20'} updates</b>
+        <span>${m.rows.map((r) => (hit(r) ? '<i></i>' : '<i class="miss"></i>')).join('')}</span>
+        <b>${m.hits}</b></div>`
+      )
+      .join('');
+    $('methodMap').innerHTML = storyMap(
+      methods,
+      memories,
+      [
+        ['5 updates', 65, 66],
+        ['20 updates', 67, 238]
+      ],
+      [
+        ['newton', 'Newton', -5, 30],
+        ['sd', 'Steepest descent', -102, -61]
+      ]
+    );
+    $('problemMap').innerHTML = storyMap(
+      problemRefs,
+      exceptions,
+      [
+        ['Jennrich and Sampson', 450, 360],
+        ['Osborne 2', 86, 292]
+      ],
+      [
+        ['rosen', 'Rosenbrock', -54, 43],
+        ['meyer', 'Meyer', -9, -19]
+      ]
+    );
+    const newton = byId(methods, 'newton');
+    const mds = byId(problems, 'mds'),
+      tsne = byId(problems, 'tsne');
+    $('plantGap').textContent = pct(gap(mds, tsne));
+    $('layoutPair').innerHTML = geometry(newton);
+    $('errors').textContent =
+      `Across all configurations, ${sum(mds.rows.map(recovered))} MDS runs and ${sum(tsne.rows.map(recovered))} t-SNE runs recovered the drawing with at most 1% relative distance error at the last step.`;
+  }
+  function showCase(p) {
+    caseButtons.forEach((button) => button.setAttribute('aria-pressed', button.value === p.id));
+    document
+      .querySelectorAll('#problemMap g[data-id]')
+      .forEach((g) => g.classList.toggle('highlight', g.dataset.id === p.id));
+    const [short, long] = memories.map((m) => m.rows[p.i]);
+    $('outcome').textContent = hit(short)
+      ? `The shorter memory reached the target on attempt ${short[2]}. With room for 20 updates, the line search failed on attempt ${long[3]}.`
+      : `The longer memory reached the target on attempt ${long[2]}. The shorter one ran to ${short[3]} and returned attempt ${short[8]}, still above the target.`;
+    $('openPair').href = '#optimizers/' + memories.map((m) => m.id).join('/') + '/' + p.id;
+    $('exploreLink').href = $('openPair').hash;
+  }
+  for (const button of caseButtons) {
+    button.onclick = () => {
+      showCase(byId(problemRefs, button.value));
+      history.replaceState(null, '', '#story/' + button.value);
+    };
+  }
+  function switchPage(story) {
+    document.body.classList.toggle('reading-story', story);
+    $('essay').hidden = !story;
+    $('explore').hidden = $('reading').hidden = story;
+    $('storyLink').setAttribute('aria-current', story ? 'page' : 'false');
+    $('exploreLink').setAttribute('aria-current', story ? 'false' : 'page');
+    if (!story) $('exploreLink').href = '#explore';
+    $('skip').href = story ? '#opening' : '#explore';
+    $('skip').textContent = story ? 'Skip to the story' : 'Skip to the map';
+    $('toTop').href = story ? '#story' : '#explore';
+    $('toTop').textContent = story ? 'Back to the top ↑' : 'Back to the map ↑';
+    $('status').textContent = '';
+  }
+  // The page navigation opens the map. Links inside the essay open its run table.
+  let inspectRun = false;
+  function readLink(event) {
+    const fromArticle = inspectRun;
+    inspectRun = false;
     const [route, q] = location.hash.slice(1).split('?');
     const [view, ...ids] = route.split('/');
-    if (Object.hasOwn(views, view))
-      openView(view, ids, new URLSearchParams(q).get('map') === 'umap' ? 'umap' : 'pca');
-    else if (!mode) openView('optimizers');
+    const legacySection = ['explore', 'reading', 'evidence'].includes(view);
+    const story = !legacySection && !Object.hasOwn(views, view);
+    const wasStory = !$('essay').hidden;
+    switchPage(story);
+    if (story) {
+      if (!$('methodMap').hasChildNodes()) storyFigures();
+      const chosen = byId(exceptions, ids[0]);
+      showCase(chosen || exceptions[0]);
+      if (chosen) jump('exceptions');
+      else if (ids[0] === 'recovery') jump('layouts');
+      else if (ids[0] === 'more') jump('more');
+      else {
+        window.scrollTo(0, 0);
+        if (event || document.activeElement === $('toTop'))
+          $('storyLink').focus({ preventScroll: true });
+      }
+    } else {
+      openView(
+        legacySection ? 'optimizers' : view,
+        ids,
+        new URLSearchParams(q).get('map') === 'umap' ? 'umap' : 'pca'
+      );
+      if (legacySection) jump(view);
+      else if (wasStory) jump(fromArticle ? 'evidence' : 'explore');
+    }
   }
   function navigate(view, ids = [], proj = projection) {
     const prev = location.hash;
@@ -441,7 +594,7 @@
       '</button>'
     );
   }
-  const orderOf = (x) => (projection === 'umap' ? x.xy.slice(2) : x.xy.slice(0, 2));
+  const orderOf = (x, map = projection) => (map === 'umap' ? x.xy.slice(2) : x.xy.slice(0, 2));
   function nearest(x, full) {
     const [u, v] = orderOf(x);
     const dist = (y) => {
@@ -454,7 +607,7 @@
   }
   function pairedPanel() {
     const title = views[mode].title;
-    $('story').innerHTML =
+    $('blurb').innerHTML =
       '<h2 id="question">' +
       title +
       '</h2><p>' +
@@ -557,7 +710,7 @@
   function guidedPanel() {
     const guide = stories[mode];
     const num = ['restart', 'momentum', 'recovery'].indexOf(mode) + 1;
-    $('story').innerHTML =
+    $('blurb').innerHTML =
       '<div class="eyebrow">Discovery 0' +
       num +
       ' / 03</div><h2 id="question">' +
@@ -664,12 +817,12 @@
       '</tbody></table><p class="small" style="margin-top:10px">First hits are attempt numbers. Gradients are maximum absolute components. Work counts cover the entire run. Displayed values are rounded.</p>'
     );
   }
-  function geometry() {
-    const shape = data.points[a.i];
-    const newton = a.id === 'newton';
-    const results = data.recovery.map((series) => percentError(series[a.i][14]));
+  function geometry(method) {
+    const shape = data.points[method.i];
+    const newton = method.id === 'newton';
+    const results = data.recovery.map((series) => percentError(series[method.i][14]));
     const label =
-      esc(a.name) +
+      esc(method.name) +
       ' distance error. Metric MDS ' +
       results[0] +
       ', planted t-SNE ' +
@@ -724,7 +877,7 @@
             '<text x="' +
             (u + 6) +
             '" y="' +
-            (t - 4) +
+            (off === 2 ? t + 12 : t - 4) +
             '" font-size="11" font-weight="bold" fill="' +
             orange +
             '">13</text>';
@@ -754,7 +907,7 @@
       panel('Metric MDS', 2, 0) +
       panel('Planted t-SNE', 4, 178) +
       '</svg><figcaption>Final layouts for ' +
-      esc(a.name) +
+      esc(method.name) +
       '. Rings mark the target. Dots show the fit. Each pair shares a scale and allows rotation and reflection.</figcaption></figure>'
     );
   }
@@ -889,7 +1042,7 @@
       columns = ['Metric MDS', 'Planted t-SNE'];
       title = a.id === 'newton' ? 'What happened to point 13?' : 'How close are the final layouts?';
       body =
-        geometry() +
+        geometry(a) +
         '<p class="lead">Distance error &nbsp;·&nbsp; ' +
         percentError(r[0][14]) +
         ' vs ' +
@@ -965,21 +1118,7 @@
       h = chart.clientHeight;
     if (!w || !h) return;
     const pad = w < 420 ? 24 : 38;
-    const xy = anchors.map(orderOf);
-    const xs = xy.map((p) => p[0]),
-      ys = xy.map((p) => p[1]);
-    const minX = Math.min(...xs),
-      maxX = Math.max(...xs),
-      minY = Math.min(...ys),
-      maxY = Math.max(...ys);
-    const scale = Math.min((w - 2 * pad) / (maxX - minX), (h - 2 * pad) / (maxY - minY)) * zoom;
-    const target = items.map((x) => {
-      const [u, v] = orderOf(x);
-      return [
-        w / 2 + pan[0] + scale * (u - (minX + maxX) / 2),
-        h / 2 + pan[1] - scale * (v - (minY + maxY) / 2)
-      ];
-    });
+    const target = placeDots(anchors, items, projection, w, h, pad, zoom, pan);
     if (
       animate &&
       positions.length === target.length &&
@@ -1385,7 +1524,34 @@
     const el = e.target.closest('button,a');
     if (!el) return;
     const d = el.dataset;
-    if (el.hash && ['#reading', '#evidence', '#explore'].includes(el.hash) && el.id !== 'home') {
+    if (
+      el.closest('#essay') &&
+      el.hash &&
+      !el.hash.startsWith('#story') &&
+      !e.metaKey &&
+      !e.ctrlKey &&
+      !e.shiftKey &&
+      !e.altKey
+    ) {
+      const from =
+        el.id === 'openPair'
+          ? el.hash.split('/').pop()
+          : el.closest('#layouts')
+            ? 'recovery'
+            : 'more';
+      inspectRun = true;
+      history.replaceState(null, '', '#story/' + from);
+    }
+    if (el.hash?.startsWith('#story') && el.hash === location.hash) {
+      e.preventDefault();
+      readLink();
+      return;
+    }
+    if (
+      el.hash &&
+      ['#opening', '#reading', '#evidence', '#explore'].includes(el.hash) &&
+      el.id !== 'home'
+    ) {
       e.preventDefault();
       jump(el.hash.slice(1));
       return;
@@ -1436,7 +1602,8 @@
   let statusTimer;
   $('copy').onclick = async () => {
     const path =
-      (localFile ? '/optimizer-atlas/' : location.origin + location.pathname) + fragment();
+      (localFile ? '/optimizer-atlas/' : location.origin + location.pathname) +
+      ($('essay').hidden ? fragment() : location.hash || '#story');
     clearTimeout(statusTimer);
     try {
       await navigator.clipboard.writeText(path);
@@ -1448,7 +1615,6 @@
       $('status').textContent = 'Copy this link · ' + path;
     }
   };
-  $('explore').hidden = false;
   readLink();
   window.addEventListener('hashchange', readLink);
   new ResizeObserver(() => {

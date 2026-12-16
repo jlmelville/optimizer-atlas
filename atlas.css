@@ -917,3 +917,286 @@ footer {
 .meter .yes {
   background: var(--teal);
 }
+
+/* The guided reading uses the same figures and data as the explorer. */
+:root:has(.reading-story) {
+  --paper: #fff;
+  --ink: #202328;
+  --muted: #515966;
+  --rule: #d7dce1;
+  --teal: #145e59;
+  --rust: #9f431f;
+  --blue: #154fa1;
+}
+header a[aria-current='page'] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--teal);
+  text-underline-offset: 6px;
+  text-decoration-thickness: 2px;
+}
+.reading-story {
+  max-width: 1138px;
+}
+.reading-story header a[href='#reading'] {
+  display: none;
+}
+.reading-story .intro {
+  padding: 23px 0;
+}
+.reading-story .intro h1 {
+  font:
+    650 clamp(1.8rem, 3vw, 2.35rem)/1.12 system-ui,
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+.reading-story .intro p {
+  font: 1.18rem/1.38 var(--serif);
+}
+.reading-story .mark {
+  width: 145px;
+}
+.chapter,
+.coda {
+  padding: clamp(36px, 5vw, 68px) 0;
+  border-top: 1px solid var(--rule);
+  scroll-margin-top: 6px;
+}
+.chapter {
+  display: grid;
+  align-content: center;
+  grid-template-columns: minmax(0, 41fr) minmax(0, 55fr);
+  column-gap: clamp(30px, 5vw, 66px);
+}
+.chapter > :nth-child(2) {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+}
+.chapter .continue {
+  justify-self: start;
+}
+.chapter h2 {
+  font-size: clamp(2.35rem, 4.2vw, 3.6rem);
+  line-height: 1.03;
+  margin: 12px 0 20px;
+}
+.chapter-name {
+  color: var(--teal);
+  font:
+    650 0.8rem/1.4 system-ui,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.prose > p:not(.chapter-name, .caption),
+.coda > div p {
+  font: 1.24rem/1.43 var(--serif);
+  color: #252932;
+  text-wrap: pretty;
+  margin-top: 12px;
+}
+.short {
+  color: var(--teal);
+}
+.long {
+  color: var(--rust);
+}
+.chapter .caption,
+.chapter figcaption {
+  color: var(--muted);
+  font:
+    0.9rem/1.47 system-ui,
+    sans-serif;
+  text-wrap: pretty;
+}
+.chapter figcaption {
+  margin-top: 11px;
+}
+.chapter .caption {
+  margin-top: 12px;
+}
+.chapter figure {
+  margin: 0;
+}
+.chapter figure svg {
+  max-height: none;
+}
+.story-map {
+  font:
+    650 18px system-ui,
+    sans-serif;
+}
+.story-map text {
+  stroke: white;
+  stroke-width: 6;
+  paint-order: stroke;
+}
+.story-map .landmark {
+  font-size: 0.9em;
+  font-weight: 500;
+  fill: var(--muted);
+}
+.quiet-dot {
+  fill: #728994;
+  fill-opacity: 0.76;
+  stroke: white;
+  stroke-width: 1;
+}
+.halo {
+  opacity: 0.13;
+}
+#problemMap .halo {
+  opacity: 0;
+}
+#problemMap .highlight .halo {
+  opacity: 0.22;
+}
+#strips {
+  margin-top: 20px;
+}
+#strips div {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+  grid-template-columns: 5rem 1fr auto;
+  font:
+    0.85rem/1.6 system-ui,
+    sans-serif;
+}
+#strips span {
+  display: flex;
+  align-items: center;
+  gap: 1.5px;
+}
+#strips i {
+  background: currentColor;
+  flex: 1;
+  height: 14px;
+}
+#strips i.miss {
+  height: 3px;
+  background: #89939a;
+}
+.continue,
+.coda > div a {
+  color: var(--blue);
+  display: inline-block;
+  font:
+    600 0.98rem/1.45 system-ui,
+    sans-serif;
+  margin-top: 20px;
+}
+#cases {
+  display: flex;
+  gap: 16px;
+  margin: 16px 0 10px;
+}
+#cases button {
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  border-radius: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+#cases button:hover {
+  color: var(--ink);
+}
+#cases button[aria-pressed='true'] {
+  border-bottom-color: currentColor;
+  color: var(--teal);
+}
+#cases button:last-child[aria-pressed='true'] {
+  color: var(--rust);
+}
+.prose > #outcome:not(.caption) {
+  font:
+    1rem/1.5 system-ui,
+    sans-serif;
+  min-height: 4.5em;
+}
+.coda > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6%;
+}
+.coda > div a {
+  display: block;
+  margin: 0 0 4px;
+}
+.coda details {
+  margin-top: 25px;
+  max-width: 72ch;
+}
+@media (max-width: 800px) {
+  .chapter {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .chapter > :nth-child(2) {
+    grid-area: auto;
+  }
+  .chapter .continue {
+    margin-top: 0;
+  }
+  .chapter,
+  .coda {
+    max-width: 580px;
+    margin-inline: auto;
+  }
+  .reading-story {
+    max-width: 660px;
+    padding-inline: clamp(17px, 5vw, 40px);
+  }
+  .prose > p:not(.chapter-name, .caption),
+  .coda > div p {
+    font-size: 1.16rem;
+  }
+  .chapter-name {
+    font-size: 0.75rem;
+  }
+  .chapter h2 {
+    margin-bottom: 12px;
+  }
+  .coda > div {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .coda h2 {
+    font-size: 1.65rem;
+  }
+}
+@media (max-width: 540px) {
+  .reading-story .intro p {
+    font-size: 1rem;
+  }
+  .reading-story .intro {
+    padding: 18px 0;
+  }
+  .chapter {
+    padding: 28px 0;
+  }
+  .story-map {
+    font-size: 22px;
+  }
+  #cases {
+    gap: 12px;
+  }
+  #cases button {
+    font-size: 0.83rem;
+  }
+  #strips div {
+    gap: 6px;
+  }
+  .chapter figcaption,
+  .chapter .caption {
+    font-size: 0.84rem;
+  }
+}
+@media (max-width: 390px) {
+  header {
+    flex-wrap: wrap;
+  }
+}
