@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Optimizer Atlas · A Map of the Numerical Optimization Universe</title>
+    <meta
+      name="description"
+      content="Compare 106 optimizer configurations on 47 problems. Explore gradient targets, evaluation counts and the points the optimizers returned."
+    />
+    <link rel="stylesheet" href="atlas.css" />
+    <script defer src="data.js"></script>
+    <script defer src="atlas.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#explore">Skip to the map</a>
+    <header>
+      <a href="/#more-experiments" id="home">← &nbsp;More experiments</a>
+      <nav aria-label="Page">
+        <a href="#reading">How to read the map</a>
+        <button type="button" id="copy">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
+            <rect x="7" y="7" width="11" height="11" rx="2" />
+            <path d="M13 5V4Q13 2 11 2H4Q2 2 2 4V11Q2 13 4 13H5" /></svg
+          ><span>Copy link</span>
+        </button>
+      </nav>
+    </header>
+    <div id="status" role="status"></div>
+    <main>
+      <div class="intro">
+        <div>
+          <h1>The Optimizer Atlas</h1>
+          <p>A Map of the Numerical Optimization Universe</p>
+        </div>
+        <svg class="mark" viewBox="0 0 224 94" aria-hidden="true">
+          <defs>
+            <path
+              id="contour"
+              d="M5 61C3 34 48 14 79 24S123 25 145 12C188 -8 230 17 216 42S160 86 126 79C82 68 75 99 31 85Q6 79 5 61Z"
+            />
+          </defs>
+          <g fill="none" stroke="#98b9b2" stroke-width="1.2">
+            <use href="#contour" />
+            <use href="#contour" transform="translate(12 7) scale(.89 .85)" />
+            <use href="#contour" transform="translate(23 14) scale(.79 .71)" />
+            <path
+              d="M41 63C38 46 65 36 84 46S135 45 155 33S187 38 173 49S139 68 109 59S61 80 41 63Z"
+            />
+            <ellipse cx="65" cy="55" rx="14" ry="6" transform="rotate(-15 65 55)" />
+          </g>
+          <path
+            d="M26 32 64 56 107 31 138 59 181 25 202 48"
+            fill="none"
+            stroke="#294547"
+            stroke-width="1.5"
+            stroke-dasharray="3 4"
+          />
+          <g stroke="#fbfbf8" stroke-width="1.6">
+            <circle cx="26" cy="32" r="5.5" fill="#5950a0" />
+            <circle cx="64" cy="56" r="6.5" fill="#006b66" />
+            <path fill="#b3481a" d="m107 23 8 8-8 8-8-8z" />
+            <circle cx="138" cy="59" r="5.5" fill="#006b66" />
+            <rect x="175" y="19" width="12" height="12" rx="2" fill="#13559e" />
+            <circle cx="202" cy="48" r="5" fill="#5950a0" />
+          </g>
+        </svg>
+      </div>
+      <noscript
+        >The interactive atlas needs JavaScript. Each optimizer was tested on the same 47 problems.
+        A small gradient alone cannot tell us whether the solution is useful.</noscript
+      >
+      <section id="explore" aria-label="Interactive atlas" hidden>
+        <nav id="views" aria-label="Explore the atlas">
+          <div class="group">
+            <button type="button" data-view="optimizers">Optimizers <span>106</span></button
+            ><button type="button" data-view="problems">Problems <span>47</span></button>
+          </div>
+          <div class="tours">
+            <span class="eyebrow">Discoveries</span
+            ><button type="button" data-view="restart"><b>01</b> Restart bug</button
+            ><button type="button" data-view="momentum"><b>02</b> Momentum</button
+            ><button type="button" data-view="recovery"><b>03</b> Recovery</button>
+          </div>
+        </nav>
+        <h2 class="sr" id="viewTitle">Explore the atlas</h2>
+        <div class="spread">
+          <div class="map">
+            <div class="tools">
+              <div class="find">
+                <label class="sr" for="search">Find a point by name</label>
+                <svg
+                  width="17"
+                  height="17"
+                  viewBox="0 0 18 18"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  aria-hidden="true"
+                >
+                  <circle cx="7" cy="7" r="5" />
+                  <path d="m11 11 5 5" />
+                </svg>
+                <input
+                  id="search"
+                  type="search"
+                  placeholder="Find a point"
+                  autocomplete="off"
+                  aria-controls="results"
+                />
+                <div id="results" hidden></div>
+              </div>
+              <select id="filter" aria-label="Filter points"></select>
+              <div class="group" id="projection" role="group" aria-label="Projection">
+                <button type="button" data-map="pca">PCA</button
+                ><button type="button" data-map="umap">UMAP</button>
+              </div>
+            </div>
+            <div class="stage" id="stage">
+              <svg id="chart" tabindex="0" role="img" aria-describedby="keys"></svg>
+              <div class="zoom">
+                <button type="button" id="plus" aria-label="Zoom in">+</button
+                ><button type="button" id="minus" aria-label="Zoom out">−</button
+                ><button type="button" id="reset" aria-label="Fit map to window">Fit</button>
+              </div>
+              <div id="tooltip" hidden></div>
+              <span id="keys" class="sr"
+                >Use the arrow keys to browse points and Enter to select. Use plus and minus to zoom
+                or zero to reset. All points are also available by name below.</span
+              >
+            </div>
+            <div id="legend"></div>
+            <div class="hint">
+              <span id="count"></span><span>Scroll to zoom · Drag to pan</span>
+            </div>
+          </div>
+          <aside id="panel" aria-labelledby="question">
+            <div id="story"></div>
+            <div id="pickers"></div>
+            <div id="insight"></div>
+          </aside>
+        </div>
+        <div id="announcement" class="sr" role="status"></div>
+        <section class="evidence" id="evidence" aria-labelledby="evTitle">
+          <div class="line">
+            <h2 id="evTitle">Compare runs</h2>
+            <div id="rowPick"></div>
+          </div>
+          <div id="evidenceBody"></div>
+        </section>
+      </section>
+      <section id="reading" aria-labelledby="guide">
+        <h2 id="guide">How to read the map</h2>
+        <div class="notes">
+          <div>
+            <h3>What makes two dots alike?</h3>
+            <p>
+              Imagine a checklist for each run. Did the largest absolute gradient component reach
+              10⁻², 10⁻⁴ or 10⁻⁶ by attempt 10, 50 or 200? That gives nine yes or no answers. A
+              <strong>hit</strong> on this page means reaching 10⁻⁶ by 200, even if a different
+              point came back.
+            </p>
+            <p>
+              Each optimizer has 423 answers across 47 problems. Turn the map around and each
+              problem has 954 answers across 106 configurations. The five optimizer families carry
+              equal weight in the problem map. Hit counts always count individual runs.
+            </p>
+          </div>
+          <div>
+            <h3>Where did the dots go?</h3>
+            <p>
+              Principal component analysis (PCA) shows the two directions of greatest variation.
+              UMAP emphasizes local neighborhoods. It starts from PCA, then we align the two maps so
+              you can follow the same dots.
+            </p>
+            <p>
+              The full profile gap is the percentage of answers that differ, with the weights above.
+              A close neighbor on screen can be far away in that checklist. Filtering leaves the
+              coordinates and comparisons fixed. Neither axis ranks performance.
+            </p>
+          </div>
+          <div>
+            <h3>What did the solver give us?</h3>
+            <p>
+              Attempts include rejected steps. Early stops count too. The final iterate is the last
+              point visited. In these runs the solver returned the point it ranked best by gradient.
+              A small gradient can occur far from the desired solution.
+            </p>
+            <p>
+              Function and gradient evaluations count separately, including one of each for a joint
+              call. Hessians and Hessian–vector products are shown separately. These counts measure
+              work of different kinds. Elapsed time can tell a different story.
+            </p>
+          </div>
+        </div>
+        <details id="sources">
+          <summary>Data, methods and the rank-one correction</summary>
+          <div class="notes">
+            <div>
+              <h3>Edition 1</h3>
+              <p>
+                The 4,982 reference runs use mize at <code>7dc5b2a</code>, the original 47
+                funconstrain problems at their supplied starts and a fixed set of configurations. We
+                used funconstrain <code>e0bbdaf</code> for 45 problems and reran both rank-one
+                problems with <code>080a85a</code>. The solver checked the gradient at recorded
+                iterates, including the start. Trial points inside a line search do not count as
+                visits.
+              </p>
+              <p>
+                The restart comparison uses <code>c1e2ef3</code> and <code>77d1889</code>. Momentum
+                and the planted problems are separate comparisons. They had no say in fitting the
+                maps.
+              </p>
+            </div>
+            <div>
+              <h3>Why rerun two problems?</h3>
+              <p>
+                With funconstrain <code>e0bbdaf</code>, 23 conjugate gradient configurations using
+                Hager–Zhang search stopped at the same first step on the rank-one problem. The
+                updates had no chance to differ. There were 21 apparent wins over Moré–Thuente and
+                zero after exact rescoring of those endpoints.
+              </p>
+              <p>
+                This edition uses the revised sum in <code>080a85a</code> for both rank-one
+                problems. Rerunning allowed further steps and gave 20 wins on the first problem.
+                With zero rows and columns, all 17 original wins survived rescoring. Rerunning gave
+                20 there too.
+              </p>
+            </div>
+            <div>
+              <h3>One fixed comparison</h3>
+              <p>
+                We center the columns without scaling. Each family contributes equally to squared
+                distance between problems. UMAP uses 10 exact neighbors including self, minimum
+                distance 0.1, 500 epochs and seed 42. A single scale, rotation or reflection and
+                translation align it to PCA.
+              </p>
+              <p>
+                Every configuration includes its search settings. Related configurations can share
+                many decisions. These examples describe this panel and these budgets. They cannot
+                predict which optimizer will win on a new problem.
+              </p>
+            </div>
+          </div>
+        </details>
+      </section>
+    </main>
+    <footer>
+      <span>The Optimizer Atlas &nbsp;·&nbsp; Edition 1</span
+      ><a href="#explore">Back to the map ↑</a>
+    </footer>
+  </body>
+</html>
