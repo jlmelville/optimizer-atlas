@@ -90,14 +90,15 @@
               journey should it remember?
             </p>
             <p>
-              We gave one algorithm, L‑BFGS, room to remember
-              <strong class="short">5</strong> or <strong class="long">20</strong> past updates.
-              Both versions found a nearly flat spot on <strong id="tieCount"></strong> problems.
+              We gave L‑BFGS room to remember <strong class="short">5</strong> or
+              <strong class="long">20</strong> past updates. Each version hit our target on
+              <strong id="tieCount"></strong> problems.
             </p>
             <div id="strips" aria-hidden="true"></div>
             <p class="caption">
-              One mark per problem, in the same order. A full bar means the slope got small enough
-              within 200 attempts.
+              One column per problem. A bar means that <strong>by attempt 200</strong> the optimizer
+              found a point with slopes within <strong>10⁻⁶ of zero</strong> along every axis.
+              Dashes mark misses. Arrows mark the two disagreements.
             </p>
           </div>
           <figure>
@@ -109,24 +110,51 @@
               aria-label="The two L-BFGS configurations nearly overlap on the optimizer map."
             ></svg>
             <figcaption>
-              Each row of results becomes a dot. Nearby optimizers tend to behave alike. Across
-              three slope targets and three budgets, our pair agrees on
-              <strong id="matched"></strong> checks. Neither axis measures who wins.
+              Each row becomes a dot. Nearby optimizers tend to behave alike. Neither axis ranks
+              them. The map uses nine checks per problem, including the one shown in the bars.
+              <details id="checkGuide">
+                <summary>How the nine checks work</summary>
+                <p>
+                  For each slope limit (10⁻², 10⁻⁴, 10⁻⁶), we ask three questions. Did the run reach
+                  it by attempt 10? By 50? By 200? Across 47 problems that gives 47 × 9 checks. The
+                  settings agree on <strong id="matched"></strong>, including the times both missed.
+                </p>
+                <table>
+                  <caption>
+                    Six disagreements across four problems
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Problem</th>
+                      <th scope="col">Slope limit</th>
+                      <th scope="col">By attempt</th>
+                      <th scope="col">Only hit</th>
+                    </tr>
+                  </thead>
+                  <tbody id="differences"></tbody>
+                </table>
+                <p>
+                  On Jennrich and Sampson, only the shorter memory hit 10⁻⁶. It did so on attempt
+                  13, so it counts at both 50 and 200. Only the two bold rows use the rule behind
+                  the bars, 10⁻⁶ by attempt 200.
+                </p>
+              </details>
             </figcaption>
           </figure>
-          <a class="continue" href="#story/jenn_samp">Find the exceptions ↓</a>
+          <a class="continue" href="#story/jenn_samp">Find the two exceptions ↓</a>
         </section>
         <section class="chapter" id="exceptions" aria-labelledby="turn">
           <div class="prose">
             <p class="chapter-name">02 &nbsp; The problem map</p>
             <h2 id="turn">Turn the table sideways.</h2>
             <p>
-              Read down a column. Now each dot is a problem, placed according to how all 106
-              optimizers performed on it.
+              Read down a column. Now each dot is a problem. Its position reflects how all 106
+              optimizer settings did on the nine checks.
             </p>
             <p>
-              The two settings agree on 36 hits and nine misses. The other two problems tell
-              opposite stories.
+              With the original target of <strong>10⁻⁶ by attempt 200</strong>, both versions hit
+              the same 36 problems and miss the same nine. Each gets its <strong>37th hit</strong>
+              on a different problem.
             </p>
             <div id="cases" role="group" aria-label="Compare the two exceptions">
               <button type="button" value="jenn_samp">Jennrich and Sampson</button>
@@ -159,9 +187,9 @@
               MDS) or from neighbor probabilities (planted t‑SNE).
             </p>
             <p>
-              These two new problems disagree on just <strong id="plantGap"></strong> of the
-              weighted slope checks. Newton reaches the slope target on both. But look at
-              <strong class="long">point 13</strong>.
+              Give each optimizer family equal weight and the two problems disagree on just
+              <strong id="plantGap"></strong> of the slope checks. Newton reaches 10⁻⁶ by attempt
+              200 on both. But look at <strong class="long">point 13</strong>.
             </p>
             <p>
               It lands on the wrong branch in t‑SNE. Distances to this one point account for nearly

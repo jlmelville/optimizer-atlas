@@ -1052,8 +1052,34 @@ header a[aria-current='page'] {
 #problemMap .highlight .halo {
   opacity: 0.22;
 }
+@media (min-width: 801px) {
+  #opening {
+    grid-template-rows: auto 1fr;
+  }
+  #opening .continue {
+    align-self: start;
+  }
+}
+#checkGuide {
+  margin-top: 4px;
+}
+#checkGuide caption {
+  text-align: left;
+  padding-bottom: 6px;
+  font-weight: 600;
+}
+#checkGuide table {
+  margin-bottom: 12px;
+  table-layout: auto;
+}
+#checkGuide tr > :first-child {
+  width: auto;
+}
+#checkGuide .major > * {
+  font-weight: 700;
+}
 #strips {
-  margin-top: 20px;
+  margin-top: 26px;
 }
 #strips div {
   display: grid;
@@ -1075,8 +1101,20 @@ header a[aria-current='page'] {
   height: 14px;
 }
 #strips i.miss {
-  height: 3px;
-  background: #89939a;
+  background: linear-gradient(#89939a, #89939a) center / 100% 3px no-repeat;
+}
+#strips .split {
+  position: relative;
+}
+#strips .split::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top: 7px solid var(--ink);
+  border-bottom: 0;
 }
 .continue,
 .coda > div a {

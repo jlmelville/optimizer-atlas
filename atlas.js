@@ -123,8 +123,10 @@
       .toLowerCase()
       .replace(/[^a-z0-9+]+/g, ' ')
       .trim();
+  const budgets = [10, 50, 200];
+  const limits = ['10⁻²', '10⁻⁴', '10⁻⁶'];
   function checks(r) {
-    return r.slice(0, 3).flatMap((t) => [10, 50, 200].map((n) => t !== null && t <= n));
+    return r.slice(0, limits.length).flatMap((t) => budgets.map((n) => t !== null && t <= n));
   }
   for (const m of methods) {
     m.rows = problemRefs.map((p) => run(m.i, p.i));
@@ -281,15 +283,31 @@
   function storyFigures() {
     const [short, long] = memories;
     $('tieCount').textContent = short.hits + ' of ' + problemRefs.length;
+    // Each row in the disclosure is one differing bit in the full map profiles.
+    const differences = [];
+    short.checks.forEach((row, i) => {
+      row.forEach((passed, j) => {
+        if (passed === long.checks[i][j]) return;
+        const limit = limits[Math.floor(j / budgets.length)];
+        const budget = budgets[j % budgets.length];
+        const scored = j === row.length - 1;
+        differences.push(`<tr${scored ? ' class="major"' : ''}>
+          <th scope="row">${esc(problemRefs[i].name)}</th>
+          <td>${limit}</td><td>${budget}</td><td>${passed ? 5 : 20} updates</td></tr>`);
+      });
+    });
+    $('differences').innerHTML = differences.join('');
     const total = short.checks.flat().length;
-    $('matched').textContent = Math.round((1 - gap(short, long)) * total) + ' of ' + total;
+    $('matched').textContent = total - differences.length + ' of ' + total;
     $('strips').innerHTML = memories
-      .map(
-        (m, i) =>
-          `<div class="${i === 0 ? 'short' : 'long'}"><b>${i === 0 ? '5' : '20'} updates</b>
-        <span>${m.rows.map((r) => (hit(r) ? '<i></i>' : '<i class="miss"></i>')).join('')}</span>
-        <b>${m.hits}</b></div>`
-      )
+      .map((m, i) => {
+        const marks = m.rows.map((r, j) => {
+          const split = i === 0 && hit(r) !== hit(long.rows[j]);
+          return `<i class="${hit(r) ? 'bar' : 'miss'}${split ? ' split' : ''}"></i>`;
+        });
+        return `<div class="${i === 0 ? 'short' : 'long'}"><b>${i === 0 ? '5' : '20'} updates</b>
+        <span>${marks.join('')}</span><b>${m.hits}</b></div>`;
+      })
       .join('');
     $('methodMap').innerHTML = storyMap(
       methods,
@@ -330,7 +348,7 @@
       .forEach((g) => g.classList.toggle('highlight', g.dataset.id === p.id));
     const [short, long] = memories.map((m) => m.rows[p.i]);
     $('outcome').textContent = hit(short)
-      ? `The shorter memory reached the target on attempt ${short[2]}. With room for 20 updates, the line search failed on attempt ${long[3]}.`
+      ? `The shorter memory hit on attempt ${short[2]}. The longer memory stopped on attempt ${long[3]} when its line search failed.`
       : `The longer memory reached the target on attempt ${long[2]}. The shorter one ran to ${short[3]} and returned attempt ${short[8]}, still above the target.`;
     $('openPair').href = '#optimizers/' + memories.map((m) => m.id).join('/') + '/' + p.id;
     $('exploreLink').href = $('openPair').hash;
