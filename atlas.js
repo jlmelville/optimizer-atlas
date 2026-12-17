@@ -686,12 +686,17 @@
       '</b> of all ' +
       (isMethod ? '423' : '954 weighted') +
       ' checks differ.</p>' +
-      '<div class="eyebrow" style="margin-top:16px">Closest to ' +
+      '<div class="eyebrow" style="margin-top:16px">' +
+      (isMethod ? 'Closest to ' : 'Closest original problem to ') +
       (active ? 'B' : 'A') +
       '</div>' +
       near(true) +
       near(false) +
-      '<p class="small" style="margin-top:8px">Choose a neighbor to compare it with ' +
+      '<p class="small" style="margin-top:8px">' +
+      (points.length > anchors.length
+        ? 'The 47 originals exclude metric MDS and planted t‑SNE. '
+        : '') +
+      'Choose a neighbor to compare it with ' +
       (active ? 'B' : 'A') +
       '.</p>' +
       '<a class="next" href="#evidence">Inspect the runs ↓</a>';
