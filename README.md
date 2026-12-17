@@ -6,20 +6,18 @@ same 106 optimizer configurations and 47 problems from both directions.
 Clone this repository and open [index.html](index.html) directly in a browser.
 The Atlas works offline. You only need R and Python to regenerate the data.
 
-**Story** opens with two versions of L-BFGS that hit the same number of
-targets. Follow them from the optimizer map to the problem map, switch
-between the two exceptions and inspect the runs. Finish with a point that
-landed on the wrong branch of a known drawing.
+**Maps** shows the same runs from two sides. One map puts optimizer settings
+with similar results near each other. The other does the same for problems.
+Both use PCA. Neither axis ranks performance.
 
-**Explore** carries the selected pair into the full dashboard with filters,
-paired comparisons, projection controls and the recorded runs. Choose
-**Compare the runs** in Story to open the table for that pair and problem.
-Browser Back takes you to the same example.
+**Explore** opens the full dashboard. Switch projections, search by name,
+compare two settings or two problems, and inspect the recorded runs.
+Choose **Maps** to return to the overview.
 
-GitHub Pages is off. From disk, **Copy link** produces a proposed site path.
-To try a case locally, append the fragment to your own copy of `index.html`.
-Use `#story/osborne_2` for the longer memory's win or `#optimizers` to open
-the dashboard directly.
+GitHub Pages is off. From disk, **Copy link** in Explore produces a proposed
+site path. To try a case locally, append the fragment to your copy of
+`index.html`. For example, `#optimizers/l-bfgs-5-hz/l-bfgs-20-hz/osborne_2`
+compares two memory settings on Osborne 2.
 
 ## Three discoveries in Explore
 

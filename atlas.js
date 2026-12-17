@@ -229,10 +229,6 @@
     const hash = fragment();
     if (location.hash !== hash) history.replaceState(null, '', hash);
   }
-  // A guided reading of the same profiles used in Explore.
-  const memories = ['l-bfgs-5-hz', 'l-bfgs-20-hz'].map((id) => byId(methods, id));
-  const exceptions = ['jenn_samp', 'osborne_2'].map((id) => byId(problemRefs, id));
-  const caseButtons = [...$('cases').querySelectorAll('button')];
   function placeDots(refs, list, map, w, h, pad, scale = 1, offset = [0, 0]) {
     const coords = (item) => orderOf(item, map);
     const xy = refs.map(coords);
@@ -251,158 +247,82 @@
       ];
     });
   }
-  // Leaders and labels occupy clear space in the fixed Edition 1 PCA layouts.
-  function storyMap(list, highlights, labels, landmarks) {
-    const xy = placeDots(list, list, 'pca', 600, 400, 30);
-    const dots = list
-      .filter((x) => !highlights.includes(x))
-      .map((x) => {
-        const [cx, cy] = xy[x.i];
-        return `<circle cx="${cx}" cy="${cy}" r="5.8" class="quiet-dot"><title>${esc(x.full)}</title></circle>`;
-      });
-    const detail = highlights.map((x, i) => {
-      const [cx, cy] = xy[x.i];
-      const [label, tx, ty] = labels[i];
-      const end = ty < cy ? ty + 9 : ty - 22;
-      const col = i === 0 ? teal : orange;
-      return `<g data-id="${x.id}" fill="${col}">
-        <path d="M${cx} ${cy} L${tx} ${end}" stroke="${col}" stroke-width="1.6"/>
-        <circle class="halo" cx="${cx}" cy="${cy}" r="15"/>
-        <g transform="translate(${cx} ${cy})" stroke="white" stroke-width="1.3">${symbol(i ? 2 : 0, 6)}</g>
-        <text x="${tx}" y="${ty}" text-anchor="middle">${label}</text>
-      </g>`;
+  // Labels use the open space around the fixed Edition 1 PCA coordinates.
+  function overviewMap(list, labels) {
+    const xy = placeDots(list, list, 'pca', 560, 362, 30);
+    const dots = list.map((item) => {
+      const [x, y] = xy[item.i];
+      return `<circle cx="${x}" cy="${y}" r="6"><title>${esc(item.full)}</title></circle>`;
     });
-    const names = landmarks.map(([id, name, dx, dy]) => {
-      const [x, y] = xy[byId(list, id).i];
-      const end = dy < 0 ? dy + 8 : dy - 18;
-      return `<path d="M${x} ${y} v${end}" stroke="#728994" />
-        <text class="landmark" x="${x + dx}" y="${y + dy}">${esc(name)}</text>`;
+    const names = labels.map(([id, name, x, y, anchor]) => {
+      const item = byId(list, id);
+      const [cx, cy] = xy[item.i];
+      const end = anchor === 'start' ? x - 8 : anchor === 'end' ? x + 8 : x;
+      const base = anchor === 'middle' ? y + (y < cy ? 15 : -15) : y;
+      dots[item.i] = '';
+      return `<g><path d="M${cx} ${cy} L${end} ${base}" />
+        <circle cx="${cx}" cy="${cy}" r="7.5"><title>${esc(item.full)}</title></circle>
+        <text x="${x}" y="${y}" text-anchor="${anchor}">${esc(name)}</text></g>`;
     });
-    return dots.join('') + names.join('') + detail.join('');
+    return dots.join('') + names.join('');
   }
-  function storyFigures() {
-    const [short, long] = memories;
-    $('tieCount').textContent = short.hits + ' of ' + problemRefs.length;
-    // Each row in the disclosure is one differing bit in the full map profiles.
-    const differences = [];
-    short.checks.forEach((row, i) => {
-      row.forEach((passed, j) => {
-        if (passed === long.checks[i][j]) return;
-        const limit = limits[Math.floor(j / budgets.length)];
-        const budget = budgets[j % budgets.length];
-        const scored = j === row.length - 1;
-        differences.push(`<tr${scored ? ' class="major"' : ''}>
-          <th scope="row">${esc(problemRefs[i].name)}</th>
-          <td>${limit}</td><td>${budget}</td><td>${passed ? 5 : 20} updates</td></tr>`);
-      });
-    });
-    $('differences').innerHTML = differences.join('');
-    const total = short.checks.flat().length;
-    $('matched').textContent = total - differences.length + ' of ' + total;
-    $('strips').innerHTML = memories
-      .map((m, i) => {
-        const marks = m.rows.map((r, j) => {
-          const split = i === 0 && hit(r) !== hit(long.rows[j]);
-          return `<i class="${hit(r) ? 'bar' : 'miss'}${split ? ' split' : ''}"></i>`;
-        });
-        return `<div class="${i === 0 ? 'short' : 'long'}"><b>${i === 0 ? '5' : '20'} updates</b>
-        <span>${marks.join('')}</span><b>${m.hits}</b></div>`;
-      })
-      .join('');
-    $('methodMap').innerHTML = storyMap(
-      methods,
-      memories,
-      [
-        ['5 updates', 65, 66],
-        ['20 updates', 67, 238]
-      ],
-      [
-        ['newton', 'Newton', -5, 30],
-        ['sd', 'Steepest descent', -102, -61]
-      ]
-    );
-    $('problemMap').innerHTML = storyMap(
-      problemRefs,
-      exceptions,
-      [
-        ['Jennrich and Sampson', 450, 360],
-        ['Osborne 2', 86, 292]
-      ],
-      [
-        ['rosen', 'Rosenbrock', -54, 43],
-        ['meyer', 'Meyer', -9, -19]
-      ]
-    );
-    const newton = byId(methods, 'newton');
-    const mds = byId(problems, 'mds'),
-      tsne = byId(problems, 'tsne');
-    $('plantGap').textContent = pct(gap(mds, tsne));
-    $('layoutPair').innerHTML = geometry(newton);
-    $('errors').textContent =
-      `Across all configurations, ${sum(mds.rows.map(recovered))} MDS runs and ${sum(tsne.rows.map(recovered))} t-SNE runs recovered the drawing with at most 1% relative distance error at the last step.`;
+  function drawOverview() {
+    $('methodMap').innerHTML = overviewMap(methods, [
+      ['l-bfgs-5', 'L-BFGS 5', 108, 91, 'end'],
+      ['newton', 'Newton', 199, 221, 'start'],
+      ['cg-hz-mt', 'Conjugate gradient', 314, 27, 'start'],
+      ['sd', 'Steepest descent', 449, 79, 'middle'],
+      ['bb1', 'Barzilai–Borwein', 427, 284, 'middle']
+    ]);
+    $('problemMap').innerHTML = overviewMap(problemRefs, [
+      ['meyer', 'Meyer', 93, 33, 'start'],
+      ['chebyquad', 'Chebyquad', 221, 67, 'start'],
+      ['gauss', 'Gaussian', 456, 29, 'middle'],
+      ['wood', 'Wood', 108, 269, 'end'],
+      ['rosen', 'Rosenbrock', 259, 347, 'middle'],
+      ['beale', 'Beale', 454, 274, 'start']
+    ]);
   }
-  function showCase(p) {
-    caseButtons.forEach((button) => button.setAttribute('aria-pressed', button.value === p.id));
-    document
-      .querySelectorAll('#problemMap g[data-id]')
-      .forEach((g) => g.classList.toggle('highlight', g.dataset.id === p.id));
-    const [short, long] = memories.map((m) => m.rows[p.i]);
-    $('outcome').textContent = hit(short)
-      ? `The shorter memory hit on attempt ${short[2]}. The longer memory stopped on attempt ${long[3]} when its line search failed.`
-      : `The longer memory reached the target on attempt ${long[2]}. The shorter one ran to ${short[3]} and returned attempt ${short[8]}, still above the target.`;
-    $('openPair').href = '#optimizers/' + memories.map((m) => m.id).join('/') + '/' + p.id;
-    $('exploreLink').href = $('openPair').hash;
-  }
-  for (const button of caseButtons) {
-    button.onclick = () => {
-      showCase(byId(problemRefs, button.value));
-      history.replaceState(null, '', '#story/' + button.value);
-    };
-  }
-  function switchPage(story) {
-    document.body.classList.toggle('reading-story', story);
-    $('essay').hidden = !story;
-    $('explore').hidden = $('reading').hidden = story;
-    $('storyLink').setAttribute('aria-current', story ? 'page' : 'false');
-    $('exploreLink').setAttribute('aria-current', story ? 'false' : 'page');
-    if (!story) $('exploreLink').href = '#explore';
-    $('skip').href = story ? '#opening' : '#explore';
-    $('skip').textContent = story ? 'Skip to the story' : 'Skip to the map';
-    $('toTop').href = story ? '#story' : '#explore';
-    $('toTop').textContent = story ? 'Back to the top ↑' : 'Back to the map ↑';
+  function switchPage(overview) {
+    document.body.classList.toggle('reading-maps', overview);
+    $('opening').hidden = !overview;
+    $('explore').hidden = $('reading').hidden = overview;
+    $('mapsLink').setAttribute('aria-current', overview ? 'page' : 'false');
+    $('exploreLink').setAttribute('aria-current', overview ? 'false' : 'page');
+    $('exploreLink').href = overview ? '#optimizers' : '#explore';
+    $('skip').href = overview ? '#opening' : '#explore';
+    $('skip').textContent = overview ? 'Skip to the maps' : 'Skip to the map';
     $('status').textContent = '';
   }
-  // The page navigation opens the map. Links inside the essay open its run table.
-  let inspectRun = false;
+  // Older links to individual stories still open the corresponding runs in Explore.
+  const cases = {
+    jenn_samp: 'optimizers/l-bfgs-5-hz/l-bfgs-20-hz/jenn_samp',
+    osborne_2: 'optimizers/l-bfgs-5-hz/l-bfgs-20-hz/osborne_2',
+    recovery: 'recovery/newton',
+    more: 'optimizers'
+  };
   function readLink(event) {
-    const fromArticle = inspectRun;
-    inspectRun = false;
     const [route, q] = location.hash.slice(1).split('?');
-    const [view, ...ids] = route.split('/');
-    const legacySection = ['explore', 'reading', 'evidence'].includes(view);
-    const story = !legacySection && !Object.hasOwn(views, view);
-    const wasStory = !$('essay').hidden;
-    switchPage(story);
-    if (story) {
-      if (!$('methodMap').hasChildNodes()) storyFigures();
-      const chosen = byId(exceptions, ids[0]);
-      showCase(chosen || exceptions[0]);
-      if (chosen) jump('exceptions');
-      else if (ids[0] === 'recovery') jump('layouts');
-      else if (ids[0] === 'more') jump('more');
-      else {
-        window.scrollTo(0, 0);
-        if (event || document.activeElement === $('toTop'))
-          $('storyLink').focus({ preventScroll: true });
-      }
+    const [page, chapter] = route.split('/');
+    const savedCase = page === 'story' && Object.hasOwn(cases, chapter);
+    const [view, ...ids] = (savedCase ? cases[chapter] : route).split('/');
+    const section = ['explore', 'reading', 'evidence'].includes(view);
+    const overview = !section && !Object.hasOwn(views, view);
+    const fromMaps = !$('opening').hidden;
+    switchPage(overview);
+    if (overview) {
+      if (!$('methodMap').hasChildNodes()) drawOverview();
+      window.scrollTo(0, 0);
+      if (event) $('mapsLink').focus({ preventScroll: true });
     } else {
       openView(
-        legacySection ? 'optimizers' : view,
+        section ? 'optimizers' : view,
         ids,
         new URLSearchParams(q).get('map') === 'umap' ? 'umap' : 'pca'
       );
-      if (legacySection) jump(view);
-      else if (wasStory) jump(fromArticle ? 'evidence' : 'explore');
+      if (section) jump(view);
+      else if (savedCase && ids.length) jump('evidence');
+      else if (fromMaps) jump('explore');
     }
   }
   function navigate(view, ids = [], proj = projection) {
@@ -1547,25 +1467,7 @@
     const el = e.target.closest('button,a');
     if (!el) return;
     const d = el.dataset;
-    if (
-      el.closest('#essay') &&
-      el.hash &&
-      !el.hash.startsWith('#story') &&
-      !e.metaKey &&
-      !e.ctrlKey &&
-      !e.shiftKey &&
-      !e.altKey
-    ) {
-      const from =
-        el.id === 'openPair'
-          ? el.hash.split('/').pop()
-          : el.closest('#layouts')
-            ? 'recovery'
-            : 'more';
-      inspectRun = true;
-      history.replaceState(null, '', '#story/' + from);
-    }
-    if (el.hash?.startsWith('#story') && el.hash === location.hash) {
+    if (el.hash === '#maps' && el.hash === location.hash) {
       e.preventDefault();
       readLink();
       return;
@@ -1624,9 +1526,7 @@
   if (localFile) $('home').href = 'https://jlmelville.github.io/#more-experiments';
   let statusTimer;
   $('copy').onclick = async () => {
-    const path =
-      (localFile ? '/optimizer-atlas/' : location.origin + location.pathname) +
-      ($('essay').hidden ? fragment() : location.hash || '#story');
+    const path = (localFile ? '/optimizer-atlas/' : location.origin + location.pathname) + fragment();
     clearTimeout(statusTimer);
     try {
       await navigator.clipboard.writeText(path);

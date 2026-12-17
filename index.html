@@ -17,7 +17,7 @@
     <header>
       <a href="/#more-experiments" id="home">← &nbsp;More experiments</a>
       <nav aria-label="Page">
-        <a id="storyLink" href="#story">Story</a>
+        <a id="mapsLink" href="#maps">Maps</a>
         <a id="exploreLink" href="#optimizers">Explore</a>
         <a href="#reading">How to read the map</a>
         <button type="button" id="copy">
@@ -41,7 +41,10 @@
       <div class="intro">
         <div>
           <h1 id="atlasTitle">The Optimizer Atlas</h1>
-          <p>A Map of the Numerical Optimization Universe</p>
+          <p class="subtitle">A Map of the Numerical Optimization Universe</p>
+          <p class="overview">
+            We ran 106 optimizer settings on 47 problems and recorded when the gradient got small.
+          </p>
         </div>
         <svg class="mark" viewBox="0 0 224 94" aria-hidden="true">
           <defs>
@@ -80,164 +83,32 @@
         >The interactive atlas needs JavaScript. Each optimizer was tested on the same 47 problems.
         A small gradient alone cannot tell us whether the solution is useful.</noscript
       >
-      <article id="essay" hidden aria-labelledby="atlasTitle">
-        <section class="chapter" id="opening" aria-labelledby="tie">
-          <div class="prose">
-            <p class="chapter-name">01 &nbsp; The optimizer map</p>
-            <h2 id="tie">Same score.<br />Same problems?</h2>
-            <p>
-              An optimizer uses the slope of a valley to find its way downhill. How much of the
-              journey should it remember?
-            </p>
-            <p>
-              We gave L‑BFGS room to remember <strong class="short">5</strong> or
-              <strong class="long">20</strong> past updates. Each version hit our target on
-              <strong id="tieCount"></strong> problems.
-            </p>
-            <div id="strips" aria-hidden="true"></div>
-            <p class="caption">
-              One column per problem. A bar means that <strong>by attempt 200</strong> the optimizer
-              found a point with slopes within <strong>10⁻⁶ of zero</strong> along every axis.
-              Dashes mark misses. Arrows mark the two disagreements.
-            </p>
-          </div>
-          <figure>
-            <svg
-              class="story-map"
-              id="methodMap"
-              viewBox="0 0 600 400"
-              role="img"
-              aria-label="The two L-BFGS configurations nearly overlap on the optimizer map."
-            ></svg>
-            <figcaption>
-              Each row becomes a dot. Nearby optimizers tend to behave alike. Neither axis ranks
-              them. The map uses nine checks per problem, including the one shown in the bars.
-              <details id="checkGuide">
-                <summary>How the nine checks work</summary>
-                <p>
-                  For each slope limit (10⁻², 10⁻⁴, 10⁻⁶), we ask three questions. Did the run reach
-                  it by attempt 10? By 50? By 200? Across 47 problems that gives 47 × 9 checks. The
-                  settings agree on <strong id="matched"></strong>, including the times both missed.
-                </p>
-                <table>
-                  <caption>
-                    Six disagreements across four problems
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">Problem</th>
-                      <th scope="col">Slope limit</th>
-                      <th scope="col">By attempt</th>
-                      <th scope="col">Only hit</th>
-                    </tr>
-                  </thead>
-                  <tbody id="differences"></tbody>
-                </table>
-                <p>
-                  On Jennrich and Sampson, only the shorter memory hit 10⁻⁶. It did so on attempt
-                  13, so it counts at both 50 and 200. Only the two bold rows use the rule behind
-                  the bars, 10⁻⁶ by attempt 200.
-                </p>
-              </details>
-            </figcaption>
-          </figure>
-          <a class="continue" href="#story/jenn_samp">Find the two exceptions ↓</a>
-        </section>
-        <section class="chapter" id="exceptions" aria-labelledby="turn">
-          <div class="prose">
-            <p class="chapter-name">02 &nbsp; The problem map</p>
-            <h2 id="turn">Turn the table sideways.</h2>
-            <p>
-              Read down a column. Now each dot is a problem. Its position reflects how all 106
-              optimizer settings did on the nine checks.
-            </p>
-            <p>
-              With the original target of <strong>10⁻⁶ by attempt 200</strong>, both versions hit
-              the same 36 problems and miss the same nine. Each gets its <strong>37th hit</strong>
-              on a different problem.
-            </p>
-            <div id="cases" role="group" aria-label="Compare the two exceptions">
-              <button type="button" value="jenn_samp">Jennrich and Sampson</button>
-              <button type="button" value="osborne_2">Osborne 2</button>
-            </div>
-            <p id="outcome" aria-live="polite"></p>
-          </div>
-          <figure>
-            <svg
-              class="story-map"
-              id="problemMap"
-              viewBox="0 0 600 400"
-              role="img"
-              aria-label="Only the short memory hits on Jennrich and Sampson. Only the long memory hits on Osborne 2."
-            ></svg>
-            <figcaption>
-              On both highlighted problems the first six steps match exactly. At step seven, the
-              shorter memory drops the oldest update. Switch problems to see which memory reaches
-              the target.
-            </figcaption>
-          </figure>
-          <a id="openPair" class="continue" href="#optimizers">Compare the runs →</a>
-        </section>
-        <section class="chapter" id="layouts" aria-labelledby="miss">
-          <div class="prose">
-            <p class="chapter-name">03 &nbsp; A check on the maps</p>
-            <h2 id="miss">Did we get the right answer?</h2>
-            <p>
-              Take a drawing of 36 points. Ask an optimizer to reconstruct it from distances (metric
-              MDS) or from neighbor probabilities (planted t‑SNE).
-            </p>
-            <p>
-              Give each optimizer family equal weight and the two problems disagree on just
-              <strong id="plantGap"></strong> of the slope checks. Newton reaches 10⁻⁶ by attempt
-              200 on both. But look at <strong class="long">point 13</strong>.
-            </p>
-            <p>
-              It lands on the wrong branch in t‑SNE. Distances to this one point account for nearly
-              three quarters of the squared distance error. Even the wrong place can be nearly flat.
-            </p>
-          </div>
-          <div>
-            <div id="layoutPair"></div>
-            <p class="caption" id="errors"></p>
-          </div>
-          <a class="continue" href="#recovery/newton">Inspect the layouts →</a>
-        </section>
-        <section class="coda" id="more" aria-labelledby="trails">
-          <h2 id="trails">What else did the maps turn up?</h2>
-          <div>
-            <p>
-              <a href="#restart/freud_roth">A restart bug →</a> Why did a search take 40 evaluations
-              after a rollback when two would do?
-            </p>
-            <p>
-              <a href="#momentum/sinquad">A better blend? →</a> A mix of two momentum methods
-              reaches a target that both miss.
-            </p>
-          </div>
-          <details>
-            <summary>How we made the maps</summary>
-            <p>
-              For each run we ask when the largest absolute gradient component first reaches 10⁻²,
-              10⁻⁴ and 10⁻⁶, using budgets of 10, 50 and 200 attempts. The bars and exceptions use
-              10⁻⁶ by attempt 200. Early stops count. The two L‑BFGS settings use the same line
-              search and Hager–Zhang trial lengths. The memory limit counts pairs of changes in
-              position and gradient.
-            </p>
-            <p>
-              The problem map gives equal weight to each of five optimizer families. Both maps use
-              principal component analysis to place the dots on the page. A projection can change
-              who looks closest. We measure agreement using all the checks. Explore also offers UMAP
-              and the full comparisons, including the cost and the point returned by the solver. The
-              two reconstruction problems were held out of the fit.
-            </p>
-            <p>
-              <a href="https://github.com/jlmelville/optimizer-atlas"
-                >Source and reproduction instructions ↗</a
-              >
-            </p>
-          </details>
-        </section>
-      </article>
+      <section id="opening" hidden aria-labelledby="atlasTitle">
+        <figure>
+          <figcaption>
+            <h2>Optimizers</h2>
+            <p>One dot per setting. Nearby settings tend to struggle with the same problems.</p>
+          </figcaption>
+          <svg
+            id="methodMap"
+            viewBox="0 0 560 362"
+            role="img"
+            aria-label="Optimizer settings. Conjugate gradient is near the top. Newton and L-BFGS 5 are on the left. Steepest descent and Barzilai–Borwein are on the right."
+          ></svg>
+        </figure>
+        <figure>
+          <figcaption>
+            <h2>Problems</h2>
+            <p>One dot per problem. Nearby problems tend to challenge the same optimizers.</p>
+          </figcaption>
+          <svg
+            id="problemMap"
+            viewBox="0 0 560 362"
+            role="img"
+            aria-label="Problems form a wide arc from Meyer on the left to Gaussian on the right. Wood and Beale flank Rosenbrock near the bottom. Chebyquad sits above Wood."
+          ></svg>
+        </figure>
+      </section>
       <section id="explore" aria-label="Interactive atlas" hidden>
         <nav id="views" aria-label="Explore the atlas">
           <div class="group">
@@ -317,7 +188,7 @@
           <div id="evidenceBody"></div>
         </section>
       </section>
-      <section id="reading" aria-labelledby="guide">
+      <section id="reading" aria-labelledby="guide" hidden>
         <h2 id="guide">How to read the map</h2>
         <div class="notes">
           <div>
@@ -415,7 +286,8 @@
     </main>
     <footer>
       <span>The Optimizer Atlas &nbsp;·&nbsp; Edition 1</span
-      ><a id="toTop" href="#explore">Back to the map ↑</a>
+      ><a class="overview" href="https://github.com/jlmelville/optimizer-atlas">Source code ↗</a>
+      <a id="toTop" href="#explore">Back to the map ↑</a>
     </footer>
   </body>
 </html>

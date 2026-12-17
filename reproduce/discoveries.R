@@ -1,4 +1,4 @@
-# The opening pair changes only the number of stored curvature pairs.
+# These L-BFGS settings differ only in how many curvature pairs they store.
 check_memory <- function(reference) {
   keys <- c("L-BFGS 5 HZ", "L-BFGS 20 HZ")
   settings <- methods[keys]
