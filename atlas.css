@@ -389,7 +389,8 @@ footer a:hover {
   border-radius: 0 6px 6px 0;
   padding-inline: 9px;
 }
-#tooltip {
+#tooltip,
+.map-tip {
   position: absolute;
   z-index: 3;
   pointer-events: none;
@@ -404,10 +405,13 @@ footer a:hover {
   overflow-wrap: anywhere;
 }
 #tooltip b,
-#tooltip span {
+.map-tip b,
+#tooltip span,
+.map-tip span {
   display: block;
 }
-#tooltip span {
+#tooltip span,
+.map-tip span {
   color: #d9e8e5;
   margin-top: 5px;
 }
@@ -919,13 +923,6 @@ footer {
 }
 
 /* Both maps show the same set of runs. */
-header a[aria-current='page'] {
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-color: var(--teal);
-  text-underline-offset: 6px;
-  text-decoration-thickness: 2px;
-}
 @media (max-width: 390px) {
   header {
     flex-wrap: wrap;
@@ -941,6 +938,7 @@ body:not(.reading-maps) .overview,
 .reading-maps .mark,
 .reading-maps #toTop,
 .reading-maps #copy,
+.reading-maps #mapsLink,
 .reading-maps header a[href='#reading'] {
   display: none;
 }
@@ -961,10 +959,11 @@ body:not(.reading-maps) .overview,
 #opening {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(24px, 4vw, 56px);
+  gap: 24px clamp(24px, 4vw, 56px);
   padding-bottom: 32px;
 }
 #opening figure {
+  position: relative;
   --accent: #006b66;
   margin: 0;
   border-top: 2px solid var(--accent);
@@ -985,24 +984,91 @@ body:not(.reading-maps) .overview,
 #opening figcaption p {
   margin-top: 6px;
 }
-#opening svg {
+#opening .overview-map {
   margin-top: 18px;
   max-height: none;
-  color: var(--accent);
 }
-#opening circle {
-  fill: currentColor;
-  fill-opacity: 0.69;
+.map-title,
+.map-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.map-title {
+  justify-content: space-between;
+}
+.variance,
+.scale,
+.map-key {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.scale {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+.scale i {
+  height: 9px;
+  flex: 1;
+  border-radius: 2px;
+}
+.map-key {
+  align-items: center;
+  margin-top: 8px;
+}
+.map-key .key {
+  gap: 3px;
+}
+.map-key svg {
+  width: 15px;
+  height: 15px;
+}
+#how {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: inherit;
+  border-top: 1px solid var(--rule);
+  padding-top: 16px;
+  font-size: 0.95rem;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+#how h3 {
+  color: var(--ink);
+  font-size: 1rem;
+  margin: 0 0 5px;
+}
+#how sub {
+  line-height: 0;
+}
+.overview-map:focus:not(:focus-visible) {
+  outline: none;
+}
+.marker {
   stroke: white;
-  stroke-width: 0.9;
+  stroke-width: 1;
 }
-#opening g circle {
-  fill-opacity: 1;
-  stroke-width: 1.8;
+.marker,
+[data-label] {
+  cursor: help;
 }
-#opening path {
-  stroke: currentColor;
-  stroke-width: 1.3;
+.point-focus {
+  stroke: var(--ink);
+  stroke-width: 2;
+  fill: none;
+  pointer-events: none;
+}
+.map-tip {
+  max-width: min(290px, 100%);
+  text-wrap: pretty;
+}
+.map-tip b {
+  margin-bottom: 3px;
+  font-size: 0.9rem;
 }
 #opening text {
   fill: var(--ink);
@@ -1016,10 +1082,10 @@ body:not(.reading-maps) .overview,
     padding-inline: clamp(16px, 5vw, 32px);
   }
   .reading-maps header {
-    padding-block: 12px;
+    padding-block: 8px;
   }
   .reading-maps .intro {
-    padding-block: 16px;
+    padding-block: 10px;
   }
   .reading-maps .intro p {
     font-size: 1rem;
@@ -1031,11 +1097,11 @@ body:not(.reading-maps) .overview,
   }
   #opening {
     grid-template-columns: 1fr;
-    gap: 18px;
+    gap: 12px;
     padding-bottom: 20px;
   }
   #opening figure {
-    padding-top: 12px;
+    padding-top: 8px;
   }
   #opening figcaption {
     font-size: 0.92rem;
@@ -1044,8 +1110,23 @@ body:not(.reading-maps) .overview,
   #opening figcaption p {
     margin-top: 4px;
   }
-  #opening svg {
-    margin-top: 6px;
+  #how {
+    grid-template-columns: 1fr;
+  }
+  .scale,
+  .map-key {
+    margin-top: 4px;
+    row-gap: 2px;
+    line-height: 1.25;
+  }
+  #opening .overview-map {
+    margin-top: 4px;
+  }
+}
+@media (max-width: 480px) {
+  #opening .overview-map {
+    width: 95%;
+    margin-inline: auto;
   }
 }
 @media (max-width: 480px), (min-width: 801px) and (max-width: 980px) {

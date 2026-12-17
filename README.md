@@ -8,18 +8,30 @@ The Atlas works offline. You only need R and Python to regenerate the data.
 
 **Maps** shows the same runs from two sides. One map puts optimizer settings
 with similar results near each other. The other does the same for problems.
-Both use PCA. Neither axis ranks performance.
+Both maps use principal component analysis (PCA). Each percentage gives the
+share of profile variance explained by the first two components. Neither
+axis ranks performance.
 
-**Explore** opens the full dashboard. Switch projections, search by name,
-compare two settings or two problems, and inspect the recorded runs.
-Choose **Maps** to return to the overview.
+Both maps use the same color scale. Darker dots mean a larger share of runs
+reached a gradient infinity norm of 10⁻⁶ or less by attempt 200. The first
+map counts problems per optimizer and uses shapes to show optimizer families.
+The second counts optimizers per problem. Each run counts equally for color.
 
-GitHub Pages is off. From disk, **Copy link** in Explore produces a proposed
-site path. To try a case locally, append the fragment to your copy of
+Hover or tap a dot to see its name and exact count. Click or tap again
+to cycle through overlapping dots. With a keyboard, tab to a map, use the
+arrow keys to browse the dots and press Escape to close the tooltip.
+
+Open [the full dashboard](index.html#optimizers) locally by appending
+`#optimizers` to the address. Switch projections, search by name, compare two
+settings or two problems, and inspect recorded runs. Choose **Maps** to return
+to the overview.
+
+GitHub Pages is off. From disk, **Copy link** in the dashboard produces a
+proposed site path. To try a case locally, append the fragment to your copy of
 `index.html`. For example, `#optimizers/l-bfgs-5-hz/l-bfgs-20-hz/osborne_2`
 compares two memory settings on Osborne 2.
 
-## Three discoveries in Explore
+## Three discoveries in the dashboard
 
 - `#restart/freud_roth` shows how rolling back to the same point fooled a
   quadratic step estimate. Compare work on the next search and the whole run.

@@ -18,7 +18,7 @@
       <a href="/#more-experiments" id="home">← &nbsp;More experiments</a>
       <nav aria-label="Page">
         <a id="mapsLink" href="#maps">Maps</a>
-        <a id="exploreLink" href="#optimizers">Explore</a>
+        <a class="overview" href="#how">How the maps work ↓</a>
         <a href="#reading">How to read the map</a>
         <button type="button" id="copy">
           <svg
@@ -43,7 +43,9 @@
           <h1 id="atlasTitle">The Optimizer Atlas</h1>
           <p class="subtitle">A Map of the Numerical Optimization Universe</p>
           <p class="overview">
-            We ran 106 optimizer settings on 47 problems and recorded when the gradient got small.
+            We ran 106 optimizer settings from
+            <a href="https://jlmelville.github.io/mize/">mize</a> on 47 problems from
+            <a href="https://jlmelville.github.io/funconstrain/">funconstrain</a>.
           </p>
         </div>
         <svg class="mark" viewBox="0 0 224 94" aria-hidden="true">
@@ -84,30 +86,73 @@
         A small gradient alone cannot tell us whether the solution is useful.</noscript
       >
       <section id="opening" hidden aria-labelledby="atlasTitle">
+        <span class="sr" id="mapKeys"
+          >Use the arrow keys to inspect each dot. Escape closes the tooltip.</span
+        >
+        <span class="sr" id="mapNote" role="status"></span>
         <figure>
           <figcaption>
-            <h2>Optimizers</h2>
-            <p>One dot per setting. Nearby settings tend to struggle with the same problems.</p>
+            <div class="map-title">
+              <h2>Optimizers</h2>
+              <span class="variance"></span>
+            </div>
+            <p>
+              Each dot is a different optimizer. Neighbors tend to struggle on similar problems.
+            </p>
           </figcaption>
           <svg
             id="methodMap"
+            class="overview-map"
+            tabindex="0"
+            aria-describedby="mapKeys"
             viewBox="0 0 560 362"
             role="img"
             aria-label="Optimizer settings. Conjugate gradient is near the top. Newton and L-BFGS 5 are on the left. Steepest descent and Barzilai–Borwein are on the right."
           ></svg>
+          <div class="scale">Problems with a hit <span>0</span><i></i><span>47</span></div>
+          <div class="map-key"></div>
+          <div class="map-tip" role="tooltip" hidden></div>
         </figure>
         <figure>
           <figcaption>
-            <h2>Problems</h2>
-            <p>One dot per problem. Nearby problems tend to challenge the same optimizers.</p>
+            <div class="map-title">
+              <h2>Problems</h2>
+              <span class="variance"></span>
+            </div>
+            <p>Each dot is a different problem. Neighbors tend to challenge similar optimizers.</p>
           </figcaption>
           <svg
             id="problemMap"
+            class="overview-map"
+            tabindex="0"
+            aria-describedby="mapKeys"
             viewBox="0 0 560 362"
             role="img"
             aria-label="Problems form a wide arc from Meyer on the left to Gaussian on the right. Wood and Beale flank Rosenbrock near the bottom. Chebyquad sits above Wood."
           ></svg>
+          <div class="scale">Optimizers with a hit <span>0</span><i></i><span>106</span></div>
+          <div class="map-tip" role="tooltip" hidden></div>
         </figure>
+        <div id="how">
+          <div>
+            <h3>How we place the dots</h3>
+            <p>
+              For each run we check whether ‖∇f‖<sub>∞</sub> reached each tolerance (10⁻²,
+              10⁻⁴, 10⁻⁶) by each limit (10, 50, 200 outer attempts). We use all nine binary
+              answers in two PCAs. One compares optimizers across 47 problems. The other
+              compares problems across 106 optimizers, weighting the five families equally.
+            </p>
+          </div>
+          <div>
+            <h3>What the colors mean</h3>
+            <p>
+              Darker dots show a higher hit rate. A run counts as a hit if the largest
+              absolute gradient component is at most 10⁻⁶ at the start or after any of the
+              first 200 outer attempts. Each run counts equally, even if the optimizer returns
+              a different point.
+            </p>
+          </div>
+        </div>
       </section>
       <section id="explore" aria-label="Interactive atlas" hidden>
         <nav id="views" aria-label="Explore the atlas">

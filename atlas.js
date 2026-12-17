@@ -247,34 +247,179 @@
       ];
     });
   }
-  // Labels use the open space around the fixed Edition 1 PCA coordinates.
-  function overviewMap(list, labels) {
-    const xy = placeDots(list, list, 'pca', 560, 362, 30);
-    const dots = list.map((item) => {
-      const [x, y] = xy[item.i];
-      return `<circle cx="${x}" cy="${y}" r="6"><title>${esc(item.full)}</title></circle>`;
+  // PCA scores are centered. Each binary input column contributes
+  // hits * (1 - hits / n) to total centered scatter, before family weighting.
+  function varianceShown(list) {
+    const projected = sum(list.map(({ xy: [x, y] }) => x * x + y * y));
+    let total = 0;
+    list[0].checks.forEach((row, i) => {
+      const weight = list === methods ? 1 : methods[i].weight;
+      row.forEach((_, j) => {
+        const hits = sum(list.map((item) => item.checks[i][j]));
+        total += weight * hits * (1 - hits / list.length);
+      });
     });
-    const names = labels.map(([id, name, x, y, anchor]) => {
-      const item = byId(list, id);
+    return ((100 * projected) / total).toFixed(1) + '%';
+  }
+  // Both scales cover the same fractions, with a different count at the dark end.
+  const shades = [
+    [39, 162, 137],
+    [23, 101, 155],
+    [27, 16, 69]
+  ];
+  const rgb = (channels) => 'rgb(' + channels.join(',') + ')';
+  function hitColor(item) {
+    const t = (item.hits / item.rows.length) * (shades.length - 1);
+    const i = Math.min(Math.floor(t), shades.length - 2);
+    return rgb(shades[i].map((c, j) => Math.round(c + (shades[i + 1][j] - c) * (t - i))));
+  }
+  // Labels use the open space around the fixed Edition 1 PCA coordinates.
+  function overviewMap(svg, list, labels) {
+    const figure = svg.parentElement;
+    const optimizers = list === methods;
+    const xy = placeDots(list, list, 'pca', 560, 362, 30);
+    figure.querySelector('.scale i').style.background =
+      'linear-gradient(to right, ' + shades.map(rgb).join(',') + ')';
+    if (optimizers) {
+      figure.querySelector('.map-key').innerHTML = familyTitles
+        .map((label, k) => keyItem(label, k, 'currentColor'))
+        .join('');
+    }
+    figure.querySelector('.variance').textContent =
+      '2D PCA · ' + varianceShown(list) + ' of variance';
+
+    const named = new Map(labels.map(([id, ...label]) => [id, label]));
+    const dots = [],
+      names = [];
+    for (const item of list) {
       const [cx, cy] = xy[item.i];
+      const k = optimizers ? item.family : 0;
+      const fill = hitColor(item);
+      const label = named.get(item.id);
+      const marker = `<g class="marker" data-i="${item.i}" transform="translate(${cx} ${cy})"
+        fill="${fill}">${symbol(k, label ? 7.5 : 6)}</g>`;
+      if (!label) {
+        dots.push(marker);
+        continue;
+      }
+      const [name, x, y, anchor] = label;
       const end = anchor === 'start' ? x - 8 : anchor === 'end' ? x + 8 : x;
       const base = anchor === 'middle' ? y + (y < cy ? 15 : -15) : y;
-      dots[item.i] = '';
-      return `<g><path d="M${cx} ${cy} L${end} ${base}" />
-        <circle cx="${cx}" cy="${cy}" r="7.5"><title>${esc(item.full)}</title></circle>
-        <text x="${x}" y="${y}" text-anchor="${anchor}">${esc(name)}</text></g>`;
-    });
-    return dots.join('') + names.join('');
+      names.push(`<g data-label="${item.i}">
+        <path d="M${cx} ${cy} L${end} ${base}" stroke="${fill}" stroke-width="1.3"/>
+        ${marker}<text x="${x}" y="${y}" text-anchor="${anchor}">${esc(name)}</text></g>`);
+    }
+    svg.innerHTML = dots.join('') + names.join('');
+    mapTooltips(svg, list, xy);
   }
+
+  let dismissTip;
+  function mapTooltips(svg, list, xy) {
+    const figure = svg.parentElement;
+    const popup = figure.querySelector('.map-tip');
+    const { width, height } = svg.viewBox.baseVal;
+    const ring = document.createElementNS(svg.namespaceURI, 'circle');
+    ring.setAttribute('class', 'point-focus');
+    ring.setAttribute('r', 11);
+    let focused = null,
+      lastClick = null;
+    function hide() {
+      popup.hidden = true;
+      ring.remove();
+      focused = null;
+      lastClick = null;
+      dismissTip = null;
+      $('mapNote').textContent = '';
+    }
+    function show(item, keyboard = false) {
+      if (item === focused && !keyboard) return;
+      dismissTip?.();
+      if (!item) return;
+      dismissTip = hide;
+      focused = item;
+      const optimizer = list === methods;
+      const title = optimizer ? item.name : data.problems[item.i].title;
+      const detail = optimizer ? item.full : data.problems[item.i].n_default + ' variables';
+      const count = item.hits + ' of ' + item.rows.length;
+      const result = optimizer
+        ? 'Target reached on ' + count + ' problems'
+        : 'Target reached by ' + count + ' optimizers';
+      popup.innerHTML = `<b>${esc(title)}</b>${esc(detail)}
+        <span>${result}</span>All gradient components within 10⁻⁶ of zero by attempt 200.`;
+      popup.hidden = false;
+      if (keyboard) $('mapNote').textContent = popup.innerText;
+      const [x, y] = xy[item.i];
+      ring.setAttribute('cx', x);
+      ring.setAttribute('cy', y);
+      svg.append(ring);
+      const box = svg.getBoundingClientRect();
+      const bounds = figure.getBoundingClientRect();
+      const u = box.left - bounds.left + (x * box.width) / width;
+      const v = box.top + (y * box.height) / height;
+      const left = Math.min(u - popup.offsetWidth / 2, bounds.width - popup.offsetWidth);
+      popup.style.left = Math.max(0, left) + 'px';
+      popup.style.top =
+        v - bounds.top + (v > popup.offsetHeight + 20 ? -popup.offsetHeight - 15 : 15) + 'px';
+    }
+    function point(event, click = false) {
+      const label = event.target.closest('[data-label]');
+      if (label && !event.target.closest('.marker')) return show(list[label.dataset.label]);
+      const box = svg.getBoundingClientRect();
+      const x = event.clientX - box.left,
+        y = event.clientY - box.top;
+      const near = xy
+        .map(([u, v], i) => ({
+          item: list[i],
+          d: Math.hypot(x - (u * box.width) / width, y - (v * box.height) / height)
+        }))
+        .sort((a, b) => a.d - b.d);
+      const first = near[0];
+      if (first.d > (event.pointerType === 'touch' ? 17 : 10)) return show(null);
+      // Repeated taps can reach markers less than one pixel apart without moving them.
+      const stack = near.filter(({ d }) => d <= first.d + 5).map(({ item }) => item);
+      const next =
+        click && lastClick === first.item ? (stack.indexOf(focused) + 1) % stack.length : 0;
+      show(stack[next]);
+      if (click) lastClick = first.item;
+    }
+    svg.onpointermove = (e) => {
+      if (e.pointerType !== 'touch') point(e);
+    };
+    svg.onpointerleave = (e) => {
+      if (e.pointerType !== 'touch' && focused) hide();
+    };
+    svg.onclick = (e) => point(e, true);
+    svg.onfocus = () => {
+      if (svg.matches(':focus-visible')) show(list[0], true);
+    };
+    svg.onblur = () => {
+      if (focused) hide();
+    };
+    svg.onkeydown = (e) => {
+      if (!e.key.startsWith('Arrow')) return;
+      e.preventDefault();
+      const step = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1;
+      const i = focused ? focused.i + step : 0;
+      show(list[(i + list.length) % list.length], true);
+    };
+  }
+
   function drawOverview() {
-    $('methodMap').innerHTML = overviewMap(methods, [
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') dismissTip?.();
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (!e.target.closest('.overview-map')) dismissTip?.();
+    });
+    window.addEventListener('resize', () => dismissTip?.());
+    overviewMap($('methodMap'), methods, [
       ['l-bfgs-5', 'L-BFGS 5', 108, 91, 'end'],
       ['newton', 'Newton', 199, 221, 'start'],
       ['cg-hz-mt', 'Conjugate gradient', 314, 27, 'start'],
       ['sd', 'Steepest descent', 449, 79, 'middle'],
       ['bb1', 'Barzilai–Borwein', 427, 284, 'middle']
     ]);
-    $('problemMap').innerHTML = overviewMap(problemRefs, [
+    overviewMap($('problemMap'), problemRefs, [
       ['meyer', 'Meyer', 93, 33, 'start'],
       ['chebyquad', 'Chebyquad', 221, 67, 'start'],
       ['gauss', 'Gaussian', 456, 29, 'middle'],
@@ -284,12 +429,10 @@
     ]);
   }
   function switchPage(overview) {
+    dismissTip?.();
     document.body.classList.toggle('reading-maps', overview);
     $('opening').hidden = !overview;
     $('explore').hidden = $('reading').hidden = overview;
-    $('mapsLink').setAttribute('aria-current', overview ? 'page' : 'false');
-    $('exploreLink').setAttribute('aria-current', overview ? 'false' : 'page');
-    $('exploreLink').href = overview ? '#optimizers' : '#explore';
     $('skip').href = overview ? '#opening' : '#explore';
     $('skip').textContent = overview ? 'Skip to the maps' : 'Skip to the map';
     $('status').textContent = '';
@@ -313,7 +456,8 @@
     if (overview) {
       if (!$('methodMap').hasChildNodes()) drawOverview();
       window.scrollTo(0, 0);
-      if (event) $('mapsLink').focus({ preventScroll: true });
+      if (view === 'how') jump('how');
+      else if (event) $('home').focus({ preventScroll: true });
     } else {
       openView(
         section ? 'optimizers' : view,
@@ -458,21 +602,15 @@
       );
     return '<path d="M-6 -2H-2V-6H2V-2H6V2H2V6H-2V2H-6Z"/>';
   }
+  function keyItem(label, k, fill) {
+    return `<span class="key"><svg aria-hidden="true" width="16" height="16"
+      viewBox="-8 -8 16 16" fill="${fill}">${symbol(k, 5)}</svg>${label}</span>`;
+  }
   function drawLegend() {
     $('legend').innerHTML = legend()
       .map((label, k) => {
         const n = points.filter((x) => category(x) === k).length;
-        return n
-          ? '<span class="key"><svg aria-hidden="true" width="16" height="16" viewBox="-8 -8 16 16" fill="' +
-              color(k) +
-              '">' +
-              symbol(k, 5) +
-              '</svg>' +
-              label +
-              ' · ' +
-              n +
-              '</span>'
-          : '';
+        return n ? keyItem(label + ' · ' + n, k, color(k)) : '';
       })
       .join('');
   }
@@ -1467,14 +1605,9 @@
     const el = e.target.closest('button,a');
     if (!el) return;
     const d = el.dataset;
-    if (el.hash === '#maps' && el.hash === location.hash) {
-      e.preventDefault();
-      readLink();
-      return;
-    }
     if (
       el.hash &&
-      ['#opening', '#reading', '#evidence', '#explore'].includes(el.hash) &&
+      ['#opening', '#how', '#reading', '#evidence', '#explore'].includes(el.hash) &&
       el.id !== 'home'
     ) {
       e.preventDefault();
