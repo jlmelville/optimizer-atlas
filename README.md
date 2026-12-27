@@ -1,5 +1,16 @@
 # The Optimizer Atlas
 
+[Explore the current Atlas](https://jlmelville.github.io/optimizer-atlas/) ·
+[Get the data and rebuild the maps](https://github.com/jlmelville/jlmelville.github.io/tree/main/study/optimizer-atlas)
+
+The Optimizer Atlas now lives in the website repository. The current maps
+compare optimizer performance over runs of up to 5,000 iterations.
+
+## Archived edition
+
+This repository preserves the earlier maps and dashboard. The instructions
+below describe that edition, which used a limit of 200 iterations.
+
 Which optimizers behave alike? Which problems tell them apart? Explore the
 same 106 optimizer configurations and 47 problems from both directions.
 
